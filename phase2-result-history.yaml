@@ -1,0 +1,38 @@
+tables:
+  - name: result_history_to_alumnusresult
+    source: public.result_history
+    target: public.alumnusresult
+    mode: insert
+
+    # Deterministic cohort (built earlier and reusable across phases)
+    where: |
+      alumni IN (SELECT legacy_id FROM public.migration_cohort)
+
+    include_columns:
+      - id
+      - alumni
+      - course
+      - course_code
+      - course_unit
+      - point
+      - grade
+      - session
+      - semester_type
+      - level_of_study
+      - supplementary
+
+    rename_map:
+      course: coursename # will be overwritten by transform if we find canonical name
+      course_unit: courseunit # will be overwritten if we find canonical unit
+      point: weightedgradepoint
+      supplementary: issupplementary
+
+    defaults:
+      actor: "migration"
+      is_deleted: 0
+      institutionid: 82
+      studentcategoryid: 108
+      gradesystem: "4 points"
+      isextrasemester: false
+
+    pre_row_hook: transform_result_history_phase2

@@ -1,0 +1,21 @@
+# Phase 1 Fix: Update missing firstnames in digitized_alumni
+# Updates only the firstname column for the migration cohort
+
+tables:
+  - name: fix_alumni_firstname
+    source: public.alumni
+    target: public.digitized_alumni
+    where: |
+      id IN (SELECT legacy_id FROM public.migration_cohort)
+    include_columns:
+      - id
+      - first_name
+      - matric_no
+    rename_map:
+      first_name: firstname
+      matric_no: matricnumber
+    defaults: {}
+    pre_row_hook: transform_firstname_update
+    mode: upsert
+    conflict_columns:
+      - matricnumber

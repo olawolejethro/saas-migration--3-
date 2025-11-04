@@ -1,0 +1,14 @@
+# Migration Configuration: result_history -> legacy_result_history
+# Copy ONLY result_history for 500 alumni in migration_cohort
+
+tables:
+  - name: result_history_to_legacy
+    source: public.result_history
+    target: public.legacy_result_history
+
+    # ONLY migrate result_history for the 500 alumni
+    where: |
+      alumni IN (SELECT legacy_id FROM public.migration_cohort)
+
+    # Mode: insert (table already exists)
+    mode: insert

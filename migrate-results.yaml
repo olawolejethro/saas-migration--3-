@@ -1,0 +1,36 @@
+tables:
+  - name: legacy_results_to_alumnusresult
+    source: public.legacy_result_history
+    target: public.alumnusresult
+    
+    include_columns:
+      - id
+      - alumni
+      - course
+      - course_code
+      - course_unit
+      - grade
+      - point
+      - level_of_study
+      - session
+      - semester_type
+      - supplementary
+    
+    rename_map:
+      course: coursename
+      course_unit: courseunit
+      level_of_study: levelofstudy
+      grade: resultgrade
+      point: weightedgradepoint
+      supplementary: issupplementary
+    
+    defaults:
+      actor: "migration"
+      is_deleted: 0
+      institutionid: 82
+      studentcategoryid: 108
+      gradesystem: "4 points"
+    
+    pre_row_hook: transform_result_history_phase2
+    
+    mode: insert

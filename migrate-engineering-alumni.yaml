@@ -1,0 +1,74 @@
+# Migration Configuration: legacy_alumni -> digitized_alumni
+# Migrates 100 ENGINEERING alumni only
+
+tables:
+  - name: engineering_alumni_to_digitized
+    source: public.legacy_alumni
+    target: public.digitized_alumni
+
+    # Only migrate ENGINEERING alumni
+    where: |
+      id IN (SELECT legacy_id FROM public.migration_cohort WHERE faculty = 'ENGINEERING')
+
+    # Columns to include from legacy_alumni
+    include_columns:
+      - id
+      - first_name
+      - middle_name
+      - surname
+      - matric_no
+      - gender
+      - dob
+      - nationality
+      - state_of_origin
+      - local_government
+      - place_of_birth
+      - passport
+      - permanent_address
+      - graduation_year
+      - graduation_month
+      - admission_year
+      - faculty
+      - department
+      - program
+      - createddate
+
+    # Map legacy column names to SaaS column names
+    rename_map:
+      first_name: firstname
+      middle_name: lastname
+      matric_no: matricnumber
+      state_of_origin: state
+      local_government: lga
+      place_of_birth: placeofbirth
+      permanent_address: permanentaddress
+      graduation_year: graduationyear
+      graduation_month: graduationmonth
+      admission_year: matricyear
+      createddate: registrationdate
+      dob: dateofbirth
+
+    # Transform values
+    value_transforms:
+      gender:
+        MALE: Male
+        FEMALE: Female
+        male: Male
+        female: Female
+
+    # Default values for SaaS-specific columns
+    defaults:
+      actor: "migration"
+      is_deleted: 0
+      institutionid: 82
+      studenttype: "Masters"
+      status: "validated"
+      isarchive: false
+      istransfer: false
+      studentcategoryid: 108
+      # title: "Mr"
+
+    # Transform function to map dimensions (faculty, department, program)
+    pre_row_hook: transform_alumni_with_dimensions
+
+    mode: insert

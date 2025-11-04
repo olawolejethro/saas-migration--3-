@@ -1,0 +1,67 @@
+# Migration Configuration: legacy_alumni -> digitized_alumni
+# Migrates 500 alumni from 5 faculties
+# Source and target are both in SaaS DB (no cross-database queries)
+
+tables:
+  - name: legacy_alumni_to_digitized_alumni
+    source: public.legacy_alumni
+    target: public.digitized_alumni
+    
+    # Only migrate alumni in the migration_cohort
+    where: |
+      id IN (SELECT legacy_id FROM public.migration_cohort)
+    
+    # Columns to include from legacy_alumni
+    include_columns:
+      - id
+      - first_name
+      - middle_name
+      - surname
+      - matric_no
+      - gender
+      - dob
+      - nationality
+      - state_of_origin
+      - local_government
+      - place_of_birth
+      - passport
+      - permanent_address
+      - graduation_year
+      - graduation_month
+      - admission_year
+      - faculty
+      - department
+      - program
+      - createddate
+    
+    # Map legacy column names to SaaS column names
+    rename_map:
+      first_name: firstname
+      middle_name: lastname
+      matric_no: matricnumber
+      state_of_origin: state
+      local_government: lga
+      place_of_birth: placeofbirth
+      permanent_address: permanentaddress
+      graduation_year: graduationyear
+      graduation_month: graduationmonth
+      admission_year: matricyear
+      createddate: registrationdate
+      dob: dateofbirth
+    
+    # Default values for SaaS-specific columns
+    defaults:
+      actor: "migration"
+      is_deleted: 0
+      institutionid: 82
+      studenttype: "Masters"
+      status: "validated"
+      isarchive: false
+      istransfer: false
+      studentcategoryid: 108
+    
+    # Transform function to map dimensions (faculty, department, etc.)
+    pre_row_hook: transform_alumni_with_dimensions
+    
+    # Insert mode (use 'upsert' if you want to update existing records)
+    mode: insert

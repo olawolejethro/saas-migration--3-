@@ -1,0 +1,27 @@
+tables:
+  - name: result_to_cumulative
+    source: public.legacy_result
+    target: public.cummulative_result_history
+    
+    include_columns:
+      - id
+      - cgpa
+      - wgpa
+      - tota_units_offerred
+      - degree_class
+      - degree
+      - resultalumni
+      - distinctions
+      - fgpa
+      - description
+      - scale
+    
+    rename_map: {}
+    
+    defaults:
+      actor: "migration"
+      is_deleted: 0
+      institutionid: 82
+    
+    pre_row_hook: transform_result_to_cumulative
+    mode: insert

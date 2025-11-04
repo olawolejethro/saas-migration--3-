@@ -1,0 +1,7 @@
+tables:
+  - name: professional_courses_to_legacy
+    source: public.professional_courses
+    target: public.legacy_professional_courses
+    where: |
+      exam IN (0)
+    mode: insert

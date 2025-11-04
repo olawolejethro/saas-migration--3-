@@ -1,0 +1,38 @@
+# Phase 3: legacy public.result -> SaaS public.cummulative_result_history
+# - Resolves alumnid via legacy->matric_no->digitized_alumni.pk
+# - Maps degree / degree class names to SaaS IDs with robust normalization + aliases
+# - Ensures numeric fields and integer total units
+# - Lets Postgres auto-generate pk, created_at, updated_at
+
+tables:
+  - name: result_to_cumulative
+    source: public.result
+    target: public.cummulative_result_history
+    
+    # Deterministic cohort — uses your migration_cohort table
+    where: |
+      resultalumni IN (SELECT legacy_id FROM public.migration_cohort)
+    
+    include_columns:
+      - id
+      - cgpa
+      - wgpa
+      - tota_units_offerred
+      - degree_class
+      - degree
+      - resultalumni
+      - distinctions
+      - fgpa
+      - description
+      - scale
+    
+    rename_map: {}
+    
+    # defaults (adjust actor/institution as needed)
+    defaults:
+      actor: "migration"
+      is_deleted: 0
+      institutionid: 82
+    
+    pre_row_hook: transform_result_to_cumulative
+    mode: insert
